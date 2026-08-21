@@ -1,0 +1,135 @@
+# 8륜 4축 Ackermann 물리 파라미터 — 여러 노드가 공유하는 단일 진실원(SoT).
+
+#
+
+# 이 파일은 pagv_bringup launch 에서 amr_core / motion_controller / localizer
+
+# 세 노드에 공통으로 병합되어 로드된다. 각 노드는 필요한 서브셋만 declare_parameter
+
+# 한다 (ROS2 는 undeclared 초과 키를 무시).
+
+#
+
+# 파라미터를 노드별 yaml 로 되돌리지 말 것 — 기하 값이 노드마다 어긋나면
+
+#  ① localizer DR 이 실제 조향과 다른 kinematics 로 pose 를 만들고
+
+#  ② navigation 이 명령한 turning_radius 를 motion_controller 가 완만화하며
+
+# curve 이탈이 축적된다 (badf8cb 이후 curve_origin 회귀 원인).
+
+#
+
+# 파라미터 접두사 규칙:
+
+#   vehicle_*  ← 이 파일에서만 관리 (물리·기하)
+
+#   nav_* / control_* 등은 노드별 yaml.
+
+
+
+/**:
+
+  ros__parameters:
+
+    # ── 축·트랙 (motion_controller / localizer 공용) ─────────────
+
+    vehicle_wheelbase_l1:   4.65      # m, CENTER → 축1
+
+    vehicle_wheelbase_l2:   3.0       # m, CENTER → 축2 (= −축3)
+
+    vehicle_track_width:    2.533     # m, 좌우 트랙폭
+
+
+
+    # ── 최소 회전반경 ─────────────────────────────────────
+
+    vehicle_min_turn_radius: 8.5     # m
+
+
+
+    # ── 개별 휠 조향 리밋 (deg) ────────────────────────────────
+
+    # 좌·우 및 방향 (양/음) 비대칭 하드웨어 리밋 반영.
+
+    # 순서 (각 휠 max, min 쌍):
+
+    #   w1_l_max, w1_l_min, w1_r_max, w1_r_min,
+
+    #   w2_l_max, w2_l_min, w2_r_max, w2_r_min,
+
+    #   w3_l_max, w3_l_min, w3_r_max, w3_r_min,
+
+    #   w4_l_max, w4_l_min, w4_r_max, w4_r_min
+
+    vehicle_per_wheel_steering_limits_deg:
+
+      [ 33.0, -27.4,    27.4, -33.0,
+
+        30.0, -23.0,    23.0, -30.0,
+
+        30.0, -23.0,    23.0, -30.0,
+
+        33.0, -27.4,    27.4, -33.0]
+
+
+
+    # ── 차량 제원 (성능·치수) ──────────────────────────────────
+
+    # ⚠️ 아래 값은 아직 실제 제원으로 채워지지 않았다. 0 = 미설정이며 기동 시 WARN 이 뜬다.
+
+    #    실측/도면 값으로 교체할 것.
+
+    #
+
+    # 두 곳이 이 값을 공유한다 — 하나의 SoT 를 쓰는 것이 핵심이다:
+
+    #   ① VDA5050 factsheet physicalParameters (FMS 가 배차·경로 계획에 쓰는 제원)
+
+    #   ② motion_controller 의 휠 속도 상한 강제 (vehicle_max_speed)
+
+    # 갈라지면 "광고하는 최대속도" 와 "실제로 막는 최대속도" 가 달라진다.
+
+    #
+
+    # 이전에는 이 값들이 어디에도 설정되지 않은 채 factsheet 로 나갔다. AmrParams 에
+
+    # 초기화자가 없어 미확정 값 (스택 잔여 비트패턴) 이 FMS 로 광고되고 있었다.
+
+
+
+    # 하드웨어 정격 최대 속도 (m/s). nav_max_speed (순항, amr_core.yaml) 와 다른 개념 —
+
+    # 이건 튜닝 노브가 아니라 넘으면 안 되는 하드웨어 한계다.
+
+    # motion_controller 가 휠 속도 기준으로 강제한다 (기구학이 선회 시 축 속도를 vx 보다
+
+    # 크게 만들기 때문에 body 속도 상한만으로는 휠 속도가 bound 되지 않는다).
+
+    # 0 이면 강제 비활성 (+ 기동 WARN).
+
+    vehicle_max_speed:        8.3     # m/s  
+
+    vehicle_min_speed:        0.5     # m/s  최소 제어 가능 속도 
+
+    vehicle_acceleration_max: 0.0     # m/s²
+
+    vehicle_deceleration_max: 0.0     # m/s²
+
+
+
+    # 치수 (m). factsheet physicalParameters 전용.
+
+    vehicle_width:            2.908     # m 
+
+    vehicle_length:           15.0     # m  
+
+    vehicle_height_min:       1.962     # m
+
+    vehicle_height_max:       1.962     # m
+
+
+
+    # 최대 적재 질량 (kg). factsheet typeSpecification.maxLoadMass.
+
+    vehicle_max_load_mass:    70000.0     # kg 
