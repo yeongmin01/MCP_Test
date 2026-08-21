@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>kinematic_ackermann_mpc</name>
+  <version>0.0.1</version>
+  <description>
+    4축 독립조향 AGV(2·3축 구동) 기초 kinematic Ackermann NMPC 뼈대.
+    IPOPT(coinor-libipopt-dev) 기반 multiple-shooting NLP.
+  </description>
+  <maintainer email="kym546@zenixrobotics.com">Yeongmin Kim</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+
+  <!-- coinor-libipopt-dev 는 rosdep 표준 키가 없어 apt 패키지명을 직접 명시한다. -->
+  <depend>coinor-libipopt-dev</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
